@@ -4,6 +4,7 @@ import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
+import { LowNoiseAnswer } from "./low-noise-answer";
 import { OwnershipFields } from "./ownership-fields";
 import { stageLabels, type Application, type Stage } from "./model";
 
@@ -34,6 +35,7 @@ export function ApplicationRecord({
     | "score"
     | "summary"
     | "ownership"
+    | "originalAnswer"
   >;
   companyName: string;
   audience: "candidate" | "employer";
@@ -48,6 +50,9 @@ export function ApplicationRecord({
   const submitted = history[0];
   // With scope fields the score moves below them, so the fields are read first (E1 version B).
   const ownership = application.ownership;
+  // Low-noise view (E4 version C): employer reads the original answer first and sees no score.
+  const original = candidate ? undefined : application.originalAnswer;
+  const showScoreInHeader = !ownership && !original;
   return (
     <article className="recruiting-record">
       <header className="recruiting-header">
@@ -66,7 +71,7 @@ export function ApplicationRecord({
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
             {stageLabels[application.stage]}
           </span>
-          {!ownership && <MatchScore score={application.score} />}
+          {showScoreInHeader && <MatchScore score={application.score} />}
           {submitted && (
             <span>
               Złożona:{" "}
@@ -91,8 +96,14 @@ export function ApplicationRecord({
                       <MatchScore score={application.score} />
                     </div>
                   )}
-                  <h3>Przesłana aplikacja</h3>
-                  <p>{application.answer}</p>
+                  {original ? (
+                    <LowNoiseAnswer original={original} polished={application.answer} />
+                  ) : (
+                    <>
+                      <h3>Przesłana aplikacja</h3>
+                      <p>{application.answer}</p>
+                    </>
+                  )}
                 </>
               ),
             },

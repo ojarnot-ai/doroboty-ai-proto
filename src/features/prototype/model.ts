@@ -117,6 +117,8 @@ const applicationSchema = z.object({
   generatedAnswer: text,
   /** Candidate-written scope split (E1 scenario). Optional so version-1 saves stay valid. */
   ownership: z.object({ mine: text, team: text, result: text }).optional(),
+  /** Candidate's answer before the writing assistant (E4 scenario, low-noise view). Optional so version-1 saves stay valid. */
+  originalAnswer: text.optional(),
   score: z.number().int().min(0).max(100),
   summary: text,
   stage: z.enum(stages),
