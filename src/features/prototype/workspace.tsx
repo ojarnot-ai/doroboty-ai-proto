@@ -15,6 +15,7 @@ import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGT
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
+import { originalExcerpt } from "./low-noise-answer";
 import { ownershipExcerpt } from "./ownership-fields";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
@@ -466,8 +467,14 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   </p>
                   <p>{stageLabels[a.stage]}</p>
                 </div>
-                {!(employer && a.ownership) && <MatchScore score={a.score} />}
+                {!(employer && (a.ownership || a.originalAnswer)) && <MatchScore score={a.score} />}
               </div>
+              {employer && a.originalAnswer && !a.ownership && (
+                <div className="ownership-excerpt">
+                  <p className="ownership-excerpt-label">Odpowiedź kandydata</p>
+                  <p>{originalExcerpt(a.originalAnswer)}</p>
+                </div>
+              )}
               {employer && a.ownership && (
                 <div className="ownership-excerpt">
                   <p className="ownership-excerpt-label">Moja część</p>

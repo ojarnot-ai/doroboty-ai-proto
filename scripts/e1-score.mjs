@@ -35,7 +35,11 @@ const report = Object.entries(jobs).map(([code, title]) => {
   return {
     job: code,
     title,
-    version: apps.some((a) => a.ownership) ? "B (z polami)" : "A (dzisiejsza)",
+    version: apps.some((a) => a.ownership)
+      ? "B (z polami)"
+      : apps.some((a) => a.originalAnswer)
+        ? "C (bez szumu)"
+        : "A (dzisiejsza)",
     invitedCount: invited.length,
     hits: invited.filter((x) => x.continuedInReality).length,
     randomHitsFor3: RANDOM_HITS,
